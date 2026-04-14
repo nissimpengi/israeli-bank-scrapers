@@ -366,14 +366,34 @@ class MaxScraper extends BaseScraperWithBrowser<ScraperSpecificCredentials> {
         if (await elementPresentOnPage(this.page, '.login-link#private')) {
           await clickButton(this.page, '.login-link#private');
         }
-        await waitUntilElementFound(this.page, '#login-password-link', true);
+        await waitUntilElementFound(this.page, '#login-password-link', false);
         await clickButton(this.page, '#login-password-link');
         await waitUntilElementFound(this.page, '#login-password.tab-pane.active app-user-login-form', true);
+      },
+      postAction: async () => {
+        // Dismiss promotional popups (e.g. "הלוואה בהטבה") that may appear after login
+        const popupDismissSelectors = [
+          '#popupWrongDetails + .modal .close',
+          '.popup-overlay .close-button',
+          '.modal .btn-close',
+          '[class*="popup"] [class*="close"]',
+          '[class*="dialog"] [class*="close"]',
+        ];
+        for (const selector of popupDismissSelectors) {
+          if (await elementPresentOnPage(this.page, selector)) {
+            try {
+              await clickButton(this.page, selector);
+              debug('dismissed popup with selector: %s', selector);
+            } catch {
+              // ignore - popup may have already closed
+            }
+          }
+        }
+        return redirectOrDialog(this.page);
       },
       checkReadiness: async () => {
         await waitUntilElementFound(this.page, '.personal-area > a.go-to-personal-area', true);
       },
-      postAction: async () => redirectOrDialog(this.page),
       possibleResults: getPossibleLoginResults(this.page),
       waitUntil: 'domcontentloaded',
     };

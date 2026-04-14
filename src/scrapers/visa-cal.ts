@@ -238,8 +238,16 @@ async function hasInvalidPasswordError(page: Page) {
 
 async function hasChangePasswordForm(page: Page) {
   const frame = await getLoginFrame(page);
-  const errorFound = await elementPresentOnPage(frame, '.change-password-subtitle');
-  return errorFound;
+  // CAL changed the password-change prompt from .change-password-subtitle to .err-desc (2026)
+  const errorFound = await elementPresentOnPage(frame, '.err-desc');
+  if (!errorFound) {
+    return false;
+  }
+  const errorMessage = await pageEval(frame, '.err-desc', '', item => {
+    return (item as HTMLDivElement).innerText;
+  });
+  // Verify the text mentions password change to avoid false positives from other error types
+  return errorMessage.includes('סיסמה') || errorMessage.includes('password');
 }
 
 function getPossibleLoginResults() {
@@ -409,7 +417,7 @@ class VisaCalScraper extends BaseScraperWithBrowser<ScraperSpecificCredentials> 
 
   getLoginOptions(credentials: ScraperSpecificCredentials): LoginOptions {
     this.authRequestPromise = this.page
-      .waitForRequest(SSO_AUTHORIZATION_REQUEST_ENDPOINT, { timeout: 10_000 })
+      .waitForRequest(SSO_AUTHORIZATION_REQUEST_ENDPOINT, { timeout: 30_000 })
       .catch(e => {
         debug('error while waiting for the token request', e);
         return undefined;
