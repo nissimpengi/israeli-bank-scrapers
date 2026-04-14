@@ -160,10 +160,9 @@ function getTransactionType(planName: string, planTypeId: number) {
         case 2:
         case 3:
           return TransactionTypes.Installments;
-        case 5:
-          return TransactionTypes.Normal;
         default:
-          throw new Error(`Unknown transaction type ${cleanedUpTxnTypeStr as string}`);
+          debug('Unknown transaction type "%s" (planTypeId=%d), treating as Normal', cleanedUpTxnTypeStr, planTypeId);
+          return TransactionTypes.Normal;
       }
   }
 }
