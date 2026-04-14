@@ -74,6 +74,7 @@ enum MaxPlanName {
   MonthlyCardFee = 'דמי כרטיס',
   CurrencyPocket = 'חיוב ארנק מטח',
   MonthlyChargeDistribution = 'חלוקת חיוב חודשי',
+  LoanWithBenefit = 'הלוואה בהטבה',
 }
 
 const INVALID_DETAILS_SELECTOR = '#popupWrongDetails';
@@ -148,6 +149,7 @@ function getTransactionType(planName: string, planTypeId: number) {
     case MaxPlanName.MonthlyCardFee:
     case MaxPlanName.CurrencyPocket:
     case MaxPlanName.MonthlyChargeDistribution:
+    case MaxPlanName.LoanWithBenefit:
       return TransactionTypes.Normal;
     case MaxPlanName.Installments:
     case MaxPlanName.Credit:
